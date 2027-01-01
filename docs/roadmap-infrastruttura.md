@@ -1,6 +1,6 @@
 # Infrastruttura e osservabilità
 
-Stato consolidato al 21 agosto 2026. Il backlog normativo è nel
+Stato aggiornato al 31 dicembre 2026. Il backlog normativo è nel
 [piano di miglioramento](../PIANO_MIGLIORAMENTO_TEMPLATE.md); questo documento
 riassume capacità e rischi dell'infrastruttura corrente.
 
@@ -60,10 +60,10 @@ un generico “self-healing” a runtime.
 
 ## Manutenzione ed estensioni non bloccanti
 
-L'unica attività infrastrutturale calendarizzata è la decisione sulle due
-eccezioni `.trivyignore` in scadenza il 31 agosto 2026. La rivalutazione
-intermedia del 20 agosto ha confermato che FrankenPHP 1.12.7 contiene ancora i
-moduli interessati; alla scadenza non è ammessa una proroga automatica.
+Il 31 dicembre 2026 l'aggiornamento a FrankenPHP 1.14.2 ha permesso di
+rimuovere entrambe le eccezioni Trivy scadute il 31 agosto. Il
+[piano di miglioramento](../PIANO_MIGLIORAMENTO_TEMPLATE.md) riporta le
+versioni verificate nel binario e i controlli locali su Composer e Trivy.
 
 Restano annotate come estensioni facoltative:
 

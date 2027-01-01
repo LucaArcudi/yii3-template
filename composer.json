@@ -27,8 +27,11 @@
     "require": {
         "php": "8.2 - 8.5",
         "ext-ctype": "*",
+        "ext-curl": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
         "httpsoft/http-message": "^1.1.6",
         "httpsoft/http-response": "^1.1",
         "psr/container": "^2.0.2",
@@ -54,7 +57,7 @@
         "yiisoft/db-mysql": "^2.0",
         "yiisoft/definitions": "^3.4.1",
         "yiisoft/di": "^1.4.1",
-        "yiisoft/error-handler": "^4.3.1",
+        "yiisoft/error-handler": "^4.3.3",
         "yiisoft/files": "^2.1",
         "yiisoft/form": "^1.5",
         "yiisoft/html": "^3.12",
@@ -71,7 +74,7 @@
         "yiisoft/translator": "^3.2",
         "yiisoft/translator-message-php": "^1.1",
         "yiisoft/user": "^2.3",
-        "yiisoft/validator": "^2.5",
+        "yiisoft/validator": "^2.6.3",
         "yiisoft/view": "^12.2.2",
         "yiisoft/yii-console": "^2.4.2",
         "yiisoft/yii-dataview": "^1.1",
@@ -93,7 +96,8 @@
         "psr/event-dispatcher": "^1.0",
         "rector/rector": "^2.2.14",
         "shipmonk/composer-dependency-analyser": "^1.8.4",
-        "vimeo/psalm": "^6.14.2"
+        "vimeo/psalm": "^6.14.2",
+        "yiisoft/widget": "^2.2"
     },
     "autoload": {
         "psr-4": {

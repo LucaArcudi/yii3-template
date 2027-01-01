@@ -71,7 +71,7 @@ della CI. Falli passare prima di aprire una PR.
 | `make rector` | refactoring automatici |
 | `make composer-dependency-analyser` | igiene delle dipendenze |
 | `make validate-ops` | actionlint, ShellCheck e render di tutti i Compose operativi |
-| `make trivy-gate` | gate HIGH/CRITICAL con fix su filesystem e immagine prod |
+| `make trivy-gate` | controlla le vulnerabilità HIGH/CRITICAL con correzione disponibile nel filesystem e nell’immagine prod ricostruita senza cache |
 | `make help` | elenco completo dei target |
 
 `make test` usa il progetto Compose `yii3-template-test`, applica le migration

@@ -1,6 +1,6 @@
 # Piano di miglioramento del template Yii3
 
-> Roadmap attiva dal 16 agosto 2026, consolidata il 21 agosto 2026.
+> Roadmap attiva dal 16 agosto 2026, aggiornata il 31 dicembre 2026.
 >
 > Questo è il backlog unico del repository. I documenti storici non sono
 > fonti operative parallele e restano recuperabili nello storico Git.
@@ -159,12 +159,25 @@ Le modifiche devono restare focalizzate e retrocompatibili con il VPS attuale.
 - [ ] Definire chiavi esterne e indici di Core tramite migration.
 - [x] Portare progressivamente GitHub Actions a SHA completi e immagini
   critiche a digest.
-- [x] Eseguire una rivalutazione intermedia delle eccezioni Trivy. Il 20 agosto
-  2026 la release FrankenPHP 1.12.7 contiene ancora i due moduli vulnerabili
-  censiti.
-- [ ] Alla scadenza del 31 agosto 2026, rieseguire il gate e prendere una
-  decisione esplicita: aggiornare l'upstream, rimuovere le eccezioni oppure
-  accettare nuovamente il rischio con una nuova scadenza motivata.
+- [x] Aggiornare le dipendenze segnalate da Composer. Il 31 dicembre 2026
+  `composer audit` ha rilevato zero avvisi dopo l'aggiornamento di
+  `yiisoft/error-handler` a 4.3.3, `yiisoft/validator` a 2.6.3 e sette
+  dipendenze di sviluppo Guzzle e Symfony.
+- [x] Rimuovere le due eccezioni Trivy scadute il 31 agosto 2026. Il controllo
+  del 20 agosto su FrankenPHP 1.12.7 aveva confermato entrambi i problemi.
+  Il 31 dicembre `frankenphp build-info` nell'immagine prod con
+  FrankenPHP 1.14.2 ha confermato le versioni corrette di
+  [kin-openapi 0.154.0](https://github.com/advisories/GHSA-r277-6w6q-xmqw)
+  e [gRPC-Go 1.86.0](https://github.com/advisories/GHSA-hrxh-6v49-42gf).
+  `make trivy-gate` è passato in locale sul filesystem e sull'immagine
+  ricostruita senza cache, con `.trivyignore` privo di eccezioni.
+
+Nel report completo del 31 dicembre 2026 sull'immagine prod, Trivy ha
+segnalato 216 voci HIGH e 4 CRITICAL nei pacchetti Debian 12, per un totale
+di 153 identificativi distinti. Le quattro voci CRITICAL riguardano
+`libsqlite3-0`, `libxml2`, `linux-libc-dev` e `zlib1g`. Per queste 220 voci
+Trivy non indicava alcuna versione corretta. Il controllo bloccante include
+le voci HIGH e CRITICAL quando rileva una correzione disponibile.
 
 La riduzione dell'accesso host tramite socket proxy, Docker rootless e minori
 capability/mount resta un hardening facoltativo del VPS. Non blocca la chiusura
@@ -228,7 +241,7 @@ di modificare il codice.
 |---|---|---|
 | P0-P1 — Docker, CI/CD e monitoring | **Completato** | Implementazione, CI/CD e verifica reale sul VPS concluse. |
 | P2 — Hardening applicativo | Aperto | Manutenzione PHP/Yii, separata dal percorso DevOps. |
-| P3 — Integrità e sicurezza operativa | Aperto | Attività applicative/dati più la sola scadenza Trivy esplicitata sotto. |
+| P3 — Integrità e sicurezza operativa | Aperto | Restano le attività applicative e di integrità dei dati. |
 | P4-P5 — Qualità e frontend | Aperto | Debito tecnico del template, da affrontare con PR dedicate. |
 | P6 — Funzionalità Yii3 1.1 | Backlog separato | Utente super, notifiche e select dipendenti. |
 | P7 — Evoluzioni Yii3 | Backlog separato | Multitenancy e pagamenti Stripe, solo dopo P6. |
@@ -237,7 +250,7 @@ di modificare il codice.
 
 | Voce | Classificazione | Impatto sulla chiusura DevOps |
 |---|---|---|
-| Decisione sulle eccezioni Trivy entro il 31 agosto 2026 | Manutenzione con scadenza | Unica azione infrastrutturale calendarizzata; non è un nuovo componente. |
+| Eccezioni Trivy del binario FrankenPHP | Chiuse il 31 dicembre 2026 | Rimosse entrambe dopo l’aggiornamento a 1.14.2 e la verifica locale descritta in P3. |
 | Restore periodico di un dump reale del VPS | Facoltativo | Il drill isolato è già in CI; il test reale non è richiesto. |
 | Socket proxy, Docker rootless e riduzione di capability/mount | Hardening facoltativo | Rischio noto dell'accesso host, non bloccante. |
 | Metriche per-container di cAdvisor con snapshotter `overlayfs` | Limite upstream mitigato | La liveness usa le metriche degli upstream Caddy. |
@@ -290,9 +303,9 @@ Completati il 21 agosto 2026:
 - target Prometheus tutti `UP`, `mysql_up == 1`, Grafana operativo, Loki
   `ready` e log Docker consultabili tramite Alloy.
 
-Resta una sola azione calendarizzata: decidere entro il 31 agosto 2026 come
-gestire le due eccezioni Trivy in scadenza. Le altre voci della tabella in
-§5 sono possibilità future o decisioni già chiuse, non attività necessarie.
+La revisione delle eccezioni Trivy è documentata in P3. Le altre voci
+della tabella in §5 rientrano nella manutenzione ordinaria, nelle estensioni
+facoltative o nelle decisioni già chiuse.
 
 P6 e P7 restano esclusivamente nel backlog applicativo Yii3 e non bloccano la
 chiusura del percorso Docker, CI/CD e monitoring usato come progetto

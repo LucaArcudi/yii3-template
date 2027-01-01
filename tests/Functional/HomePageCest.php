@@ -18,6 +18,14 @@ final class HomePageCest
         );
 
         assertSame(302, $response->getStatusCode());
-        assertSame('login', $response->getHeaderLine('Location'));
+        assertSame('/login', $response->getHeaderLine('Location'));
+    }
+
+    public function nestedGuestRequestUsesRootLoginPath(FunctionalTester $tester): void
+    {
+        $response = $tester->sendRequest(new ServerRequest(uri: '/notification/open/1'));
+
+        assertSame(302, $response->getStatusCode());
+        assertSame('/login', $response->getHeaderLine('Location'));
     }
 }

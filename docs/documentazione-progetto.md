@@ -1,6 +1,6 @@
 # Yii3 Template — Documentazione di progetto
 
-> Ultimo aggiornamento: 20 agosto 2026.
+> Aggiornato il 1° gennaio 2027.
 >
 > Documenti correlati: [README.md](../README.md) (quick start e release),
 > [README_DEPLOY.md](../README_DEPLOY.md) (runbook deploy passo-passo),
@@ -46,7 +46,7 @@ pipeline CI/CD su GitHub Actions. Vedi la [sezione DevOps](#8-devops).
 |---|---|
 | Linguaggio | PHP 8.2 – 8.5 (immagine Docker: PHP 8.4) |
 | Framework | Yii3 (pacchetti `yiisoft/*`: DI, router FastRoute, middleware dispatcher, view renderer, validator, translator, session, CSRF, user/auth, data) |
-| HTTP runtime | FrankenPHP 1.12.7 (Caddy embedded), immagine fissata a digest |
+| HTTP runtime | FrankenPHP 1.14.2 (Caddy embedded), immagine fissata a digest |
 | Database | MySQL 8.4 (`yiisoft/db` + `yiisoft/db-mysql`, query builder senza ORM) |
 | Frontend | Tema ArchitectUI (Bootstrap 5), asset precompilati in `src/Shared/resources/architectui/`, gestiti da `yiisoft/assets` |
 | Test | Codeception 5 (suite Unit, Functional, Console, Web) + PHPUnit 11 |
@@ -213,8 +213,10 @@ Convenzione URL per i CRUD: `/{dominio}`, `/{dominio}/view/{id}`,
 `/forgot-password`, `/forgot-email`, `/change-password`), lo switch lingua
 `/language/{locale}` e le pagine di errore.
 
-Le rotte riservate usano `RedirectGuestToLoginMiddleware`; l'URL richiesto
-viene ricordato (`RememberedUrlService`) e ripristinato dopo il login.
+Sulle rotte protette da `RedirectGuestToLoginMiddleware`, gli utenti senza
+sessione vengono indirizzati a `/login` anche da percorsi annidati come
+`/notification/open/1`. Per le richieste GET, `RememberedUrlService` conserva
+l'URL richiesto per il rientro dopo il login.
 
 ### 4.6 Livello dati: pattern per dominio
 
@@ -232,6 +234,14 @@ responsabilità fissa:
 | `<D>Policy` | Autorizzazione: cosa può fare l'utente corrente sul dominio |
 | `<D>Presenter` | Formattazione dei valori per la UI |
 | `<D>Scope` | Restrizione delle query in base alla visibilità (vedi sotto) |
+
+Per elenchi con un solo valore per campo, il filtro del dominio può estendere
+[`GridFilter`](../src/Shared/Data/GridFilter.php) e dichiarare le regole Yii
+in `getRules()`. Il metodo `validate()` restituisce le stringhe valide,
+elimina gli spazi esterni e controlla il formato di `sort`, `page` e
+`previous-page`. Il Reader definisce le colonne ordinabili. Per selezioni
+multiple o per conservare la modalità di visualizzazione, il riferimento
+resta [`TaskFilter`](../src/Mes/Task/TaskFilter.php).
 
 La distinzione **`*_VIEW_ALL` vs `*_VIEW_OWN`** è implementata da
 `OwnershipScope` (`src/Shared/Data/Scope/`): chi ha solo `VIEW_OWN` vede solo i
@@ -282,6 +292,9 @@ alla lista dopo il salvataggio).
   FilterBar e modale), data view (`Grid`, `CardList`, `Detail`,
   `Pagination`), `CrudActions`, `FlashMessages`, `Menu`, `Tabs`, `Modal`,
   `Breadcrumb`, `NotificationDropdown`, `EntityLogList`.
+- `Grid::render()` mostra cinque righe per pagina. Per visualizzarne venti
+  in un elenco, passa `pageSize: 20` alla chiamata nella vista. Il parametro
+  accetta un intero positivo. La query string non può cambiare questo valore.
 - La navigazione laterale è definita da `NavigationProvider`
   (`src/Shared/Navigation/`) e filtrata tramite le `policyClass` dichiarate sulle
   voci: la visibilità passa da `canAccess()`. La dashboard della home è
@@ -307,6 +320,41 @@ Email attuali: benvenuto alla registrazione e reset password.
 `./yii` espone i comandi Yii3 standard (`serve`, cache, assets…) più i comandi
 applicativi registrati in `config/console/commands.php` (es. `hello`,
 `App\Shared\Commands\HelloCommand`, da usare come scheletro).
+
+### 4.11 Download HTTP
+
+Per scaricare file da fonti definite dall'applicazione, inietta
+[`HttpDownloader`](../src/Shared/Services/HttpDownloader.php) nel costruttore
+del servizio di dominio. La configurazione comune di Yii usa
+[`CurlDownloader`](../src/Shared/Services/CurlDownloader.php) sia sul web
+sia da console. Nei test puoi sostituirlo con una risposta locale.
+
+`request()` riceve URL, nome della fonte ed eventuali opzioni cURL.
+Per impostazione predefinita restituisce il contenuto della risposta HTTP 200,
+con un limite di 4 MiB, 15 secondi per la connessione e 180 secondi totali.
+In caso di errore di trasferimento o di stato HTTP diverso da 200 solleva
+una `DomainException`. Il dominio sceglie gli URL e le opzioni e interpreta
+il contenuto scaricato.
+
+### 4.12 Fuso orario
+
+`Environment::prepare()` imposta UTC per PHP sul web e da console.
+`config/common/di/db.php` imposta `+00:00` sulle sessioni MySQL
+dell'applicazione. Il fuso globale del server resta invariato.
+
+I presenter di Core e Mes usano [`AppTime::formatLocal()`](../src/Shared/Helpers/AppTime.php)
+per mostrare gli istanti UTC in `Europe/Rome`. I layout comunicano il fuso
+al calendario tramite `data-time-zone` per evidenziare il giorno corrente
+e selezionare **Oggi** anche da browser in un altro fuso.
+
+Nei reader, [`LocalDateFilter::forUtcColumn()`](../src/Shared/Data/LocalDateFilter.php)
+traduce la data italiana in un intervallo UTC. Il filtro include la mezzanotte
+iniziale ed esclude quella successiva, anche nelle giornate di 23 o 25 ore.
+
+Le date di inizio e fine dei Task sono date di calendario e restano invariate.
+L'aggiornamento lascia intatti i dati storici e interpreta come UTC gli orari
+già registrati. Per installazioni esistenti, verifica il fuso usato in passato
+prima del deploy.
 
 ## 5. Database
 
@@ -355,8 +403,8 @@ Regole e comandi:
 ### 6.1 Requisiti
 
 - Docker + Docker Compose (percorso consigliato), oppure PHP ≥ 8.2 locale con
-  estensioni `ctype`, `filter`, `mbstring` (+ `dom`, `pdo_mysql` per test
-  completi e DB) e Composer.
+  estensioni `ctype`, `curl`, `filter`, `mbstring`, `pdo`, `pdo_mysql` e Composer.
+  Per i test servono anche `dom` e `simplexml`.
 
 ### 6.2 Avvio con Docker (percorso principale)
 
@@ -427,6 +475,12 @@ della CI li salta (gira senza MySQL), poi un secondo step li esegue contro
 il DB della CI ricostruito dalla catena di migration, con una guardia che
 fallisce se il gruppo non esegue alcun test.
 
+Alla fine di ciascun test MySQL, annulla l'eventuale transazione e chiudi
+ogni connessione aperta dal test in un blocco `finally`. Il
+[test sui ruoli](../tests/Functional/RoleTimeCest.php) verifica il fuso
+della sessione e le due occorrenze della stessa ora nel giorno del ritorno
+all'ora solare.
+
 ### 7.2 Analisi statica e stile
 
 | Strumento | Config | Comando |
@@ -491,7 +545,7 @@ Il CD si attiva **automaticamente** al termine con successo della CI su
 
 | Stage | Base | Contenuto |
 |---|---|---|
-| `base` | `dunglas/frankenphp:1.12.7-php8.4-bookworm` + digest | `apt upgrade` dei pacchetti di sistema + estensioni PHP (opcache, intl, dom, pdo_mysql, …) |
+| `base` | `dunglas/frankenphp:1.14.2-php8.4-bookworm` + digest | `apt upgrade` dei pacchetti di sistema + estensioni PHP (opcache, intl, dom, pdo_mysql, …) |
 | `dev` | `base` | + Xdebug, Composer; utente non-root `appuser` con UID/GID dell'host (arg `USER_ID`/`GROUP_ID`), `CAP_NET_BIND_SERVICE` per bind su 80/443 |
 | `prod-builder` | `base` | `composer install --no-dev --classmap-authoritative`, poi rimuove `composer.json`/`composer.lock` |
 | `prod` | `base` | Copia `/app` dal builder, `APP_ENV=prod`, `SERVER_ROOT=/app/public`, esegue come `www-data` |
@@ -694,7 +748,9 @@ configura il server e non riavvia il proxy.
   richiesta). I report completi sono informativi; `make trivy-gate` e i due
   gate CI bloccano le HIGH/CRITICAL con fix disponibile sul filesystem e
   sull'immagine prod. Le sole eccezioni ammesse sono motivate e datate in
-  `.trivyignore`.
+  `.trivyignore`. In locale `make trivy-gate` ricostruisce l'immagine prod
+  con `--pull --no-cache` per eseguire di nuovo `apt upgrade`. Il solo
+  `--pull` può riutilizzare i pacchetti Debian di una build precedente.
 - **`composer audit`** in CI, **bloccante**: una advisory nuova ferma il
   run. **Psalm** è anch'esso uno step obbligatorio, con baseline committata
   (`psalm-baseline.xml`) per il debito storico.
@@ -787,14 +843,11 @@ fare, istruzioni per l'AI.
 
 ## 10. Limiti noti e lavori futuri
 
-Il percorso Docker, CI/CD e monitoring è concluso. Lo stato residuo è
-deliberatamente separato tra manutenzione con scadenza, estensioni facoltative
-e backlog applicativo:
+Il percorso Docker, CI/CD e monitoring è concluso. I controlli di sicurezza
+del §8.8 restano attivi. Il 31 dicembre 2026 `composer audit` e
+`make trivy-gate` sono passati in locale senza eccezioni in `.trivyignore`.
+Nuovi avvisi possono richiedere ulteriori aggiornamenti.
 
-- **Trivy**: gate bloccante in CI sulle sole HIGH/CRITICAL **con fix
-  disponibile** (eccezioni in `.trivyignore`, con scadenza); il resto dello
-  scan resta report-only. `composer audit` è bloccante e senza advisory
-  aperte.
 - **Provisioning server non automatizzato**: installazione di Docker,
   utenti, SSH, firewall, hardening e bootstrap iniziale restano manuali e
   sono separati dalla CD applicativa.

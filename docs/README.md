@@ -21,7 +21,7 @@ documentazione attiva; restano recuperabili nello storico Git.
 - [Backlog applicativo Yii3](roadmap-sviluppo.md): funzionalità P6 e P7,
   separate dall'infrastruttura.
 - [Infrastruttura e osservabilità](roadmap-infrastruttura.md): capacità e
-  verifiche reali completate, manutenzione calendarizzata ed extra facoltativi.
+  verifiche reali completate, manutenzione ordinaria ed extra facoltativi.
 - [Changelog](../CHANGELOG.md): modifiche visibili e operative.
 
 ## Procedure
