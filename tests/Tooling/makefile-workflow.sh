@@ -38,6 +38,14 @@ override_output=$(make --no-print-directory -n test \
 assert_contains "$override_output" "COMPOSE_PROJECT_NAME=custom-test" "make test override"
 assert_contains "$override_output" "DB_PORT=34000" "make test override"
 
+gate_output=$(make --no-print-directory -n trivy-gate)
+assert_contains "$gate_output" \
+  "docker build --file docker/Dockerfile --target prod --pull --no-cache --tag yii3-template-prod:local" \
+  "make trivy-gate"
+assert_contains "$gate_output" \
+  "image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 yii3-template-prod:local" \
+  "make trivy-gate"
+
 validate_ops_output=$(make --no-print-directory -n validate-ops)
 assert_contains "$validate_ops_output" \
   "bash tests/Tooling/validate-operational-files.sh" \

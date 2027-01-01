@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Core e Mes mostrano gli orari in `Europe/Rome`. I filtri per giorno e il pulsante **Oggi** seguono il calendario italiano, inclusi i cambi d'ora. PHP e le sessioni MySQL lavorano in UTC. Le date di inizio e fine dei Task restano invariate.
+- Il middleware reindirizza gli utenti senza sessione a `/login` anche dai percorsi annidati. Ogni vista può impostare le righe per pagina con `Grid::render()`, con cinque righe come valore predefinito.
+- I test del gruppo `database` chiudono la connessione MySQL anche in caso di errore. Aggiunta una prova del filtro per giorno sul passaggio all'ora solare.
+- Aggiunti `GridFilter` per i filtri a valore singolo e `HttpDownloader` con implementazione `CurlDownloader` per i download HTTP. L'estensione PHP `curl` è già inclusa nell'immagine Docker.
+- Aggiornati `yiisoft/error-handler` a 4.3.3, `yiisoft/validator` a 2.6.3 e sette dipendenze di sviluppo di Guzzle e Symfony. L'audit Composer del 31 dicembre 2026 è passato senza segnalazioni.
+- Aggiornata l'immagine FrankenPHP a 1.14.2 con PHP 8.4 e digest verificato. Rimosse le due eccezioni Trivy per kin-openapi e gRPC-Go. Il comando locale `make trivy-gate` ricostruisce l'immagine prod senza cache per includere gli aggiornamenti Debian disponibili.
+- Corretto il menu laterale fisso su schermi bassi e dispositivi mobili. La lista delle opzioni resta sopra la griglia successiva anche durante l’animazione di ingresso.
 - Chiuso e documentato il percorso dimostrativo Docker/CI/CD/monitoring dopo la verifica reale sul VPS: CD verde, target Prometheus tutti `UP`, `mysql_up == 1`, Grafana e Loki operativi, ingestione Alloy e notifica Telegram ricevuta. Il piano distingue ora la sola manutenzione Trivy con scadenza, gli extra infrastrutturali facoltativi, la manutenzione software P2-P5 e il backlog applicativo Yii3 P6-P7.
 - Monitoring verificato su uno stack Docker locale isolato; aggiunto un runbook per configurazione del bot Telegram e dell'utente MySQL exporter, avvio con env file esplicito e controlli di target, log e notifiche. GitHub Environment, restore reali e hardening host restano esplicitamente non bloccanti.
 - Corrette le entry Dependabot dei manifest Compose usando l'ecosistema `docker-compose`; il validatore operativo distingue ora queste directory dal Dockerfile gestito dall'ecosistema `docker`.

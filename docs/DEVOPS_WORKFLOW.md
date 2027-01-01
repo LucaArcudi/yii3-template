@@ -1,6 +1,6 @@
 # Flusso e confini DevOps
 
-Stato del repository al 21 agosto 2026. La mappa distingue ciò che è
+Stato del repository al 31 dicembre 2026. La mappa distingue ciò che è
 automatizzato e versionato da ciò che richiede un'azione del proprietario o
 accesso all'infrastruttura reale.
 
@@ -89,11 +89,16 @@ Sono completati e verificati:
   Alloy operativi e notifica Telegram consegnata.
 
 Il repository non automatizza il bootstrap di un nuovo server: OS, SSH,
-firewall, Docker e DNS restano responsabilità dell'installazione. L'unica
-azione calendarizzata sull'installazione corrente è la decisione sulle
-eccezioni Trivy in scadenza il 31 agosto 2026. Hardening host, restore di un
-dump reale e metriche applicative aggiuntive sono possibilità non bloccanti,
-classificate nel [piano di miglioramento](../PIANO_MIGLIORAMENTO_TEMPLATE.md).
+firewall, Docker e DNS restano responsabilità dell'installazione. Hardening
+host, restore di un dump reale e metriche applicative aggiuntive sono
+facoltativi, come indicato nel
+[piano di miglioramento](../PIANO_MIGLIORAMENTO_TEMPLATE.md).
+
+Per verificare le dipendenze prima del push, esegui `make trivy-gate`.
+Il comando controlla il filesystem, ricostruisce l'immagine prod locale
+senza cache e la analizza. Così `apt upgrade` recupera gli aggiornamenti
+Debian disponibili anche quando il digest di base è invariato. La build di
+sviluppo mantiene la cache.
 
 Il proxy esterno può essere eliminato in futuro per semplificare lo stack, ma
 solo dopo avere assegnato esplicitamente terminazione TLS, routing di Grafana,

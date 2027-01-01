@@ -154,9 +154,11 @@ trivy-image: ## Run Trivy image scan for yii3-template-app:latest
 endif
 
 ifeq ($(PRIMARY_GOAL),trivy-gate)
-trivy-gate: ## Run the blocking Trivy gate (fixable HIGH/CRITICAL, fs + prod image) as in CI
+# Il runner CI parte da zero. In locale --pull da solo può riusare il layer
+# di apt upgrade anche dopo la pubblicazione di aggiornamenti Debian.
+trivy-gate: ## Run the blocking Trivy gate (fixable HIGH/CRITICAL, fs + fresh prod image) as in CI
 	$(TRIVY_RUN) fs --config trivy.yaml --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .
-	DOCKER_BUILDKIT=1 docker build --file docker/Dockerfile --target prod --pull --tag $(TRIVY_PROD_IMAGE) .
+	DOCKER_BUILDKIT=1 docker build --file docker/Dockerfile --target prod --pull --no-cache --tag $(TRIVY_PROD_IMAGE) .
 	$(TRIVY_RUN) image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 $(TRIVY_PROD_IMAGE)
 endif
 
